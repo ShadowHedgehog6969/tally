@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Stream Tally Overlay</title>
+<style>
+  @import url('https://googleapis.com');
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  body {
+    background: transparent;
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    padding: 16px;
+    user-select: none;
+    overflow: hidden;
+  }
+
+  .overlay-wrapper {
+    display: inline-flex;
+    flex-direction: column;
+    gap: 10px;
+    min-width: 260px;
+  }
+
+  .tally-card {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: rgba(15, 18, 25, 0.82);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-left: 4px solid var(--accent);
+    border-radius: 12px;
+    padding: 12px 16px;
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.45);
+    transition: transform 0.15s ease, border-color 0.2s ease;
+  }
+
+  .card-1 { --accent: #38bdf8; } /* Cyan */
+  .card-2 { --accent: #a855f7; } /* Purple */
+  .card-3 { --accent: #f43f5e; } /* Rose */
+
+  .info {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+
+  .key-badge {
+    font-size: 11px;
+    font-weight: 800;
+    color: rgba(255, 255, 255, 0.5);
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 5px;
+    padding: 2px 6px;
+  }
+
+  .label {
+    font-size: 18px;
+    font-weight: 600;
+    color: #e2e8f0;
+    letter-spacing: 0.3px;
+  }
+
+  .count {
+    font-size: 28px;
+    font-weight: 800;
+    color: #ffffff;
+    min-width: 36px;
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+    transition: transform 0.12s cubic-bezier(0.34, 1.56, 0.64, 1), color 0.15s ease;
+  }
+
+  .count.bump {
+    transform: scale(1.28);
+    color: var(--accent);
+  }
+
+  .controls {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-left: 14px;
+    opacity: 0;
+    transform: translateX(-6px);
+    transition: opacity 0.2s ease, transform 0.2s ease;
+    pointer-events: none;
+  }
+
+  /* Show buttons when hovering anywhere over the widget */
+  .overlay-wrapper:hover .controls,
+  .overlay-wrapper:hover .footer-controls {
+    opacity: 1;
+    transform: translateX(0);
+    pointer-events: auto;
+  }
+
+  button {
+    background: rgba(255, 255, 255, 0.1);
+    color: #ffffff;
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    border-radius: 7px;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 800;
+    width: 32px;
+    height: 30px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background 0.15s ease, transform 0.1s ease;
+  }
+
+  button:hover {
+    background: var(--accent);
+    color: #0f172a;
+    border-color: var(--accent);
+  }
+
+  button:active {
+    transform: scale(0.9);
+  }
+
+  .footer-controls {
+    display: flex;
+    justify-content: flex-end;
+    opacity: 0;
+    transition: opacity 0.2s ease;
+    pointer-events: none;
+  }
+
+  .reset-btn {
+    width: auto;
+    height: 28px;
+    padding: 0 12px;
+    font-size: 12px;
+    letter-spacing: 0.4px;
+    background: rgba(239, 68, 68, 0.2);
+    border-color: rgba(239, 68, 68, 0.4);
+    color: #fca5a5;
+  }
+
+  .reset-btn:hover {
+    background: #ef4444;
+    border-color: #ef4444;
+    color: #ffffff;
+  }
+</style>
+</head>
+<body>
+
+<div class="overlay-wrapper">
+  <!-- Tally 1 -->
+  <div class="tally-card card-1">
+    <div class="info">
+      <span class="key-badge">1</span>
+      <span class="label">Tally 1</span>
+    </div>
+    <div style="display: flex; align-items: center;">
+      <span id="count-1" class="count">0</span>
+      <div class="controls">
+        <button id="add-1" title="Add 1">+</button>
+        <button id="sub-1" title="Subtract 1">-</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Tally 2 -->
+  <div class="tally-card card-2">
+    <div class="info">
+      <span class="key-badge">2</span>
+      <span class="label">Tally 2</span>
+    </div>
+    <div style="display: flex; align-items: center;">
+      <span id="count-2" class="count">0</span>
+      <div class="controls">
+        <button id="add-2" title="Add 1">+</button>
+        <button id="sub-2" title="Subtract 1">-</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Tally 3 -->
+  <div class="tally-card card-3">
+    <div class="info">
+      <span class="key-badge">3</span>
+      <span class="label">Tally 3</span>
+    </div>
+    <div style="display: flex; align-items: center;">
+      <span id="count-3" class="count">0</span>
+      <div class="controls">
+        <button id="add-3" title="Add 1">+</button>
+        <button id="sub-3" title="Subtract 1">-</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Reset Button -->
+  <div class="footer-controls">
+    <button id="reset-all" class="reset-btn">Reset All (0)</button>
+  </div>
+</div>
+
+<script>
+  const STORAGE_KEY = 'streamlabs_tally_counts_v1';
+  let counts = JSON.parse(localStorage.getItem(STORAGE_KEY)) || { 1: 0, 2: 0, 3: 0 };
+
+  function saveCounts() {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(counts));
+  }
+
+  function animateBump(el) {
+    el.classList.remove('bump');
+    void el.offsetWidth; // Trigger reflow to restart animation
+    el.classList.add('bump');
+    setTimeout(() => el.classList.remove('bump'), 160);
+  }
+
+  function updateCount(id, change) {
+    counts[id] = Math.max(0, counts[id] + change);
+    const el = document.getElementById('count-' + id);
+    el.innerText = counts[id];
+    animateBump(el);
+    saveCounts();
+  }
+
+  function resetAll() {
+    counts = { 1: 0, 2: 0, 3: 0 };
+    [1, 2, 3].forEach(id => {
+      const el = document.getElementById('count-' + id);
+      el.innerText = 0;
+      animateBump(el);
+    });
+    saveCounts();
+  }
+
+  // Initialize display from saved values
+  [1, 2, 3].forEach(id => {
+    document.getElementById('count-' + id).innerText = counts[id];
+    document.getElementById('add-' + id).addEventListener('click', () => updateCount(id, 1));
+    document.getElementById('sub-' + id).addEventListener('click', () => updateCount(id, -1));
+  });
+
+  document.getElementById('reset-all').addEventListener('click', resetAll);
+
+  // Keyboard shortcuts (1, 2, 3, and 0 to reset)
+  window.addEventListener('keydown', (e) => {
+    if (e.key === '1') updateCount(1, 1);
+    if (e.key === '2') updateCount(2, 1);
+    if (e.key === '3') updateCount(3, 1);
+    if (e.key === '0') resetAll();
+  });
+</script>
+
+</body>
+</html>
